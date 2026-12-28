@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { navGroups, settingsLinks } from '../../lib/adminNav';
 import { shop } from '../../lib/mock';
-import Attribution from '../Attribution';
 import LucideIcon from '../LucideIcon';
 
 type Props = { collapsed: boolean; mobileOpen: boolean; onToggle: () => void; onClose: () => void };
@@ -50,7 +49,6 @@ export default function Sidebar({ collapsed, mobileOpen, onToggle, onClose }: Pr
       <div style={{ padding: 12, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <NavLink to="/admin/profile" className={({ isActive }) => `nav-i ${isActive ? 'on' : ''}`}><LucideIcon name="user" /><span className="lbl">My profile</span></NavLink>
         <Link to="/" target="_blank" className="btn btn-primary" style={{ width: '100%' }}><LucideIcon name="store" /><span className="lbl">View store</span></Link>
-        <div className="credit k" style={{ textAlign: 'center' }}><Attribution /></div>
       </div>
     </aside>
   );

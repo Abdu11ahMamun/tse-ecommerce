@@ -1,4 +1,4 @@
-// Placeholder for a screen that is not built yet. `source` is the matching view in HelloSquare.
+// Placeholder for a screen that is not built yet. `source` is the matching view in the reference template.
 export default function ScreenStub({ title, source }: { title: string; source: string }) {
   return (
     <section className="mx-auto max-w-[1512px] p-4">

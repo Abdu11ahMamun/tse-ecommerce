@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { categories, helpPages, policyPages, shop } from '../../lib/mock';
-import Attribution from '../Attribution';
 import Icon from '../Icon';
 import Logo from '../Logo';
 
@@ -36,7 +35,6 @@ export default function Footer() {
       <div className="mx-auto max-w-[1512px] px-4">
         <div className="border-t border-stone-200 py-6 text-center text-[#646464] lg:text-left">
           <p>Copyright © {new Date().getFullYear()} {shop.name}</p>
-          <div className="mt-1 text-stone-400"><Attribution /></div>
         </div>
       </div>
     </footer>
