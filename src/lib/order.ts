@@ -1,10 +1,13 @@
 import type { CartLine } from './cart';
+import { loadObject } from './storage';
 
 // Sample delivery charges; the API will send the real ones.
+// Charges come from Settings → Delivery (after a reload).
+const charges = loadObject('tse-settings-delivery', { dhaka: '70', suburbs: '100', outside: '130' });
 export const zones = [
-  { id: 'dhaka', label: 'Inside Dhaka', charge: 70, days: '1–2' },
-  { id: 'suburbs', label: 'Dhaka suburbs', charge: 100, days: '2–3' },
-  { id: 'outside', label: 'Outside Dhaka', charge: 130, days: '2–4' },
+  { id: 'dhaka', label: 'Inside Dhaka', charge: Number(charges.dhaka) || 0, days: '1–2' },
+  { id: 'suburbs', label: 'Dhaka suburbs', charge: Number(charges.suburbs) || 0, days: '2–3' },
+  { id: 'outside', label: 'Outside Dhaka', charge: Number(charges.outside) || 0, days: '2–4' },
 ];
 
 export type Order = {
@@ -16,7 +19,21 @@ export type Order = {
   lines: CartLine[];
   subtotal: number;
   placedAt: string;
+  discount?: number;
+  payment?: 'cod' | 'online';
+  paid?: boolean;
+  note?: string;
 };
+
+export const payable = (o: Order) => o.subtotal + o.zone.charge - (o.discount ?? 0);
+
+export function markPaid(number: string) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(savedOrders().map((o) => (o.number === number ? { ...o, paid: true } : o))));
+  } catch {
+    /* storage blocked */
+  }
+}
 
 // Until the API exists, orders are remembered only in this browser (the newest 10).
 const KEY = 'tse-orders';

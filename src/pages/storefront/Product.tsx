@@ -40,6 +40,11 @@ export default function Product() {
             <div className="col-span-2 lg:col-span-1 lg:pl-8">
               <h1 className="text-[18px] leading-[1.2] font-medium sm:text-[24px]">{product.name}</h1>
               <div className="mt-3"><Purchase product={product} /></div>
+              {product.highlights && (
+                <ul className="mt-4 list-disc space-y-1 pl-5 text-[14px]">
+                  {product.highlights.split('\n').filter(Boolean).map((h) => <li key={h}>{h}</li>)}
+                </ul>
+              )}
             </div>
           </div>
         </div>

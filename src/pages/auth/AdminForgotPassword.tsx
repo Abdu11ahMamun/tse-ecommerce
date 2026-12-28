@@ -1,5 +1,7 @@
-import ScreenStub from '../../components/ScreenStub';
+import { useNavigate } from 'react-router';
+import AuthCard from '../../components/admin/AuthCard';
 
 export default function AdminForgotPassword() {
-  return <ScreenStub title="Forgot password" source="admin/auth/forgot-password" />;
+  const navigate = useNavigate();
+  return <AuthCard title="Forgot password" note="Demo: no email is sent, you go straight to the next step." button="Send reset link" fields={[{ name: 'email', label: 'Email', type: 'email' }]} onDone={() => void navigate('/admin/reset-password')} />;
 }

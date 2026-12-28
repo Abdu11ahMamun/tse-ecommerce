@@ -1,5 +1,5 @@
-import ScreenStub from '../../components/ScreenStub';
+import EmployeeEdit from './EmployeeEdit';
 
 export default function EmployeeCreate() {
-  return <ScreenStub title="New employee" source="livewire/admin/employees" />;
+  return <EmployeeEdit />;
 }

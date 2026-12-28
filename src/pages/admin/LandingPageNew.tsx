@@ -1,5 +1,5 @@
-import ScreenStub from '../../components/ScreenStub';
+import LandingPageEdit from './LandingPageEdit';
 
 export default function LandingPageNew() {
-  return <ScreenStub title="New landing page" source="livewire/admin/landing" />;
+  return <LandingPageEdit />;
 }

@@ -1,5 +1,5 @@
-import ScreenStub from '../../components/ScreenStub';
+import ContentPageEdit from './ContentPageEdit';
 
 export default function ContentPageNew() {
-  return <ScreenStub title="New page" source="livewire/admin/content" />;
+  return <ContentPageEdit />;
 }

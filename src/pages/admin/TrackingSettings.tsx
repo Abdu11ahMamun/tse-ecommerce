@@ -1,5 +1,17 @@
-import ScreenStub from '../../components/ScreenStub';
+import SettingsForm from '../../components/admin/SettingsForm';
 
 export default function TrackingSettings() {
-  return <ScreenStub title="Tracking & pixels" source="livewire/admin/settings" />;
+  return (
+    <SettingsForm
+      id="tracking"
+      title="Tracking & pixels"
+      sub="Analytics IDs."
+      defaults={{}}
+      fields={[
+        { name: 'gtm', label: 'Google Tag Manager ID' },
+        { name: 'ga', label: 'Google Analytics ID' },
+        { name: 'pixel', label: 'Meta Pixel ID' },
+      ]}
+    />
+  );
 }

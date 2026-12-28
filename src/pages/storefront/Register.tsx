@@ -1,11 +1,17 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import AccountForm from '../../components/account/AccountForm';
+import { setCustomer } from '../../lib/auth';
 
 export default function Register() {
+  const navigate = useNavigate();
   return (
     <AccountForm
       title="Create an account"
       button="Create account"
+      onDone={(v) => {
+        setCustomer({ name: v.name, phone: v.phone, email: v.email });
+        navigate('/account');
+      }}
       fields={[
         { name: 'name', label: 'Your name', autoComplete: 'name' },
         { name: 'phone', label: 'Mobile number', type: 'tel', autoComplete: 'tel' },

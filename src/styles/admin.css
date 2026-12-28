@@ -864,3 +864,9 @@ html.hs.dark { --link: #8EA2FF; --active: #303338; }
   .hs .sticky-head .h1 { font-size: 18px; }
   .hs .sticky-head .btn { padding: 8px 12px; font-size: 14px; }
 }
+
+/* printing: only the invoices or labels */
+@media print {
+  .hs .side, .hs .side-backdrop, .hs .topbar, .hs main .btn, .hs main .link, .hs main h1 { display: none !important; }
+  .hs body { background: #fff; }
+}

@@ -10,7 +10,7 @@ export default function Category() {
   if (category) {
     return <ProductListing key={slug} title={category.name} items={products.filter((p) => p.category === slug)} children={category.children} />;
   }
-  const child = categories.flatMap((c) => [...c.children]).find((c) => c.slug === slug);
+  const child = categories.flatMap((c) => c.children).find((c) => c.slug === slug);
   if (child) return <ProductListing key={slug} title={child.name} items={products.filter((p) => p.sub === slug)} />;
   return <NotFound />;
 }

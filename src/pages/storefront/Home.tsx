@@ -1,3 +1,4 @@
+import { loadObject } from '../../lib/storage';
 import AllProducts from '../../components/home/AllProducts';
 import BestSellers from '../../components/home/BestSellers';
 import CategoryRows from '../../components/home/CategoryRows';
@@ -15,7 +16,7 @@ export default function Home() {
       <BestSellers />
       <CategoryRows />
       <AllProducts />
-      <Reviews />
+      {loadObject('tse-settings-storefront', { showReviews: true }).showReviews && <Reviews />}
     </div>
   );
 }

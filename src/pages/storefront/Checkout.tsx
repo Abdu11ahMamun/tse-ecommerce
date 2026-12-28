@@ -6,6 +6,11 @@ import Icon from '../../components/Icon';
 import { useCart } from '../../lib/cart';
 import { normalizePhone, saveOrder, zones, type Order } from '../../lib/order';
 import { money } from '../../lib/products';
+import { getCustomer } from '../../lib/auth';
+import { couponDiscount, getCoupons } from '../../lib/content';
+import { loadList, loadObject, saveList } from '../../lib/storage';
+
+export type Draft = { phone: string; name: string; items: string; total: number; at: string };
 
 const card = 'rounded-2xl bg-white p-3 shadow-[0_1px_1px_rgba(0,0,0,.1)] md:p-4 lg:p-6';
 const title = 'mb-4 border-l-[3px] border-accent pl-2.5 text-[14px] font-semibold md:text-[16px]';
@@ -19,7 +24,31 @@ export default function Checkout() {
   const [zoneId, setZoneId] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const zone = zones.find((z) => z.id === zoneId);
-  const total = subtotal + (zone?.charge ?? 0);
+  const [code, setCode] = useState('');
+  const [couponMessage, setCouponMessage] = useState('');
+  const [payment, setPayment] = useState<'cod' | 'online'>('cod');
+  const coupon = getCoupons().find((c) => c.code.toUpperCase() === code);
+  const discount = coupon ? couponDiscount(coupon, subtotal) : 0;
+  const total = subtotal + (zone?.charge ?? 0) - discount;
+  const customer = getCustomer();
+  const onlinePayment = loadObject('tse-settings-payments', { online: true }).online;
+
+  function applyCoupon(value: string) {
+    const next = value.trim().toUpperCase();
+    const found = getCoupons().find((c) => c.code.toUpperCase() === next);
+    const off = found ? couponDiscount(found, subtotal) : 0;
+    setCode(off ? next : '');
+    setCouponMessage(off ? `Coupon applied: ${money(off)} off` : 'This coupon cannot be used on this order.');
+  }
+
+  // Remember a half-filled checkout so the shop can follow it up.
+  function saveDraft(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const phone = normalizePhone(String(data.get('phone') ?? ''));
+    if (!phone) return;
+    const rest = loadList<Draft>('tse-incomplete', () => []).filter((d) => d.phone !== phone);
+    saveList('tse-incomplete', [{ phone, name: String(data.get('name') ?? ''), items: lines.map((l) => `${l.quantity} × ${l.name}`).join(', '), total: subtotal, at: new Date().toISOString() }, ...rest]);
+  }
 
   function placeOrder(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,9 +69,10 @@ export default function Checkout() {
       return;
     }
     // No backend yet: the order is only shown on the thank-you page.
-    const order: Order = { number: `TSE-${Date.now().toString().slice(-6)}`, name: text('name'), phone, address: text('address'), zone, lines, subtotal, placedAt: new Date().toISOString() };
+    const order: Order = { number: `TSE-${Date.now().toString().slice(-6)}`, name: text('name'), phone, address: text('address'), zone, lines, subtotal, discount, payment, note: text('note'), placedAt: new Date().toISOString() };
     saveOrder(order);
-    navigate(`/order/${order.number}/thank-you`, { state: order });
+    saveList('tse-incomplete', loadList<Draft>('tse-incomplete', () => []).filter((d) => d.phone !== phone));
+    navigate(payment === 'online' ? `/order/${order.number}/pay` : `/order/${order.number}/thank-you`, { state: order });
     clear();
   }
 
@@ -55,7 +85,7 @@ export default function Checkout() {
         {lines.length === 0 ? (
           <div className={card}><EmptyCart /></div>
         ) : (
-          <form noValidate onSubmit={placeOrder} onChange={(e) => {
+          <form noValidate onSubmit={placeOrder} onBlur={(e) => saveDraft(e.currentTarget)} onChange={(e) => {
             // Clear a field's error as soon as it is edited.
             const key = (e.target as unknown as HTMLInputElement).name as keyof Errors;
             if (errors[key]) setErrors({ ...errors, [key]: undefined });
@@ -69,11 +99,11 @@ export default function Checkout() {
                 <h2 className={title}>Shipping Address</h2>
                 <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
                   <div>
-                    <input name="name" aria-label="Full name" autoComplete="name" placeholder="Your full name *" aria-invalid={!!errors.name} className={field} />
+                    <input name="name" defaultValue={customer?.name} aria-label="Full name" autoComplete="name" placeholder="Your full name *" aria-invalid={!!errors.name} className={field} />
                     {error('name')}
                   </div>
                   <div>
-                    <input name="phone" type="tel" inputMode="tel" aria-label="Mobile number" autoComplete="tel" placeholder="017******** *" aria-invalid={!!errors.phone} className={field} />
+                    <input name="phone" defaultValue={customer?.phone} type="tel" inputMode="tel" aria-label="Mobile number" autoComplete="tel" placeholder="017******** *" aria-invalid={!!errors.phone} className={field} />
                     {error('phone')}
                   </div>
                   <input name="email" type="email" aria-label="Email" autoComplete="email" placeholder="example@gmail.com (optional)" className={`${field} lg:col-span-2`} />
@@ -95,12 +125,25 @@ export default function Checkout() {
             <div className="space-y-4 md:space-y-5">
               <section className={card}>
                 <h2 className={title}>Payment method</h2>
-                <p className="flex h-11 items-center gap-2.5 rounded-md border border-accent bg-accent-50 px-3 text-[14px]"><Icon name="banknotes" className="size-5 text-emerald-600" /> Cash on delivery</p>
+                <div className="space-y-2">
+                  {([['cod', 'Cash on delivery'], ['online', 'Online payment (demo)']] as const).filter(([id]) => id === 'cod' || onlinePayment).map(([id, label]) => (
+                    <label key={id} className={`flex h-11 items-center gap-2.5 rounded-md border px-3 text-[14px] ${payment === id ? 'border-accent bg-accent-50' : 'border-stone-300'}`}>
+                      <input type="radio" name="payment" checked={payment === id} onChange={() => setPayment(id)} className="accent-[var(--color-accent)]" />
+                      <Icon name="banknotes" className="size-5 text-emerald-600" /> {label}
+                    </label>
+                  ))}
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <input name="coupon" aria-label="Coupon code" placeholder="Coupon code (try WELCOME10)" className="h-11 min-w-0 flex-1 rounded-md border border-stone-300 px-3 text-[14px] uppercase placeholder:normal-case" />
+                  <button type="button" className="h-11 rounded-md border border-accent px-4 text-[14px] font-semibold text-accent" onClick={(e) => applyCoupon((e.currentTarget.previousElementSibling as HTMLInputElement).value)}>Apply</button>
+                </div>
+                {couponMessage && <p role="status" className="mt-1 text-[13px] text-[#646464]">{couponMessage}</p>}
               </section>
               <section className={card}>
                 <dl className="space-y-3 text-[15px]">
                   <div className="flex justify-between"><dt className="text-[#646464]">Sub total</dt><dd>{money(subtotal)}</dd></div>
                   <div className="flex justify-between"><dt className="text-[#646464]">Delivery cost</dt><dd>{zone ? money(zone.charge) : 'Select area'}</dd></div>
+                  {discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Discount</dt><dd>−{money(discount)}</dd></div>}
                   <div className="flex justify-between border-t border-stone-100 pt-4 text-[17px] font-semibold"><dt>Total</dt><dd>{money(total)}</dd></div>
                 </dl>
               </section>

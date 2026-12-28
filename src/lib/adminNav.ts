@@ -6,6 +6,9 @@ export const navGroups: NavGroup[] = [
   { items: [
     { label: 'Dashboard', icon: 'dashboard', to: '/admin' },
     { label: 'Orders', icon: 'cart', to: '/admin/orders' },
+    { label: 'Invoices & labels', icon: 'file', to: '/admin/orders/invoices' },
+    { label: 'Incomplete checkouts', icon: 'bag', to: '/admin/incomplete-checkouts' },
+    { label: 'Calls', icon: 'user', to: '/admin/calls' },
     { label: 'Fraud check', icon: 'shield-check', to: '/admin/customers/courier-check' },
     { label: 'Products', icon: 'package', to: '/admin/products' },
     { label: 'Categories', icon: 'folder', to: '/admin/categories' },

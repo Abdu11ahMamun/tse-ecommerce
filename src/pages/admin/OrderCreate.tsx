@@ -1,5 +1,5 @@
-import ScreenStub from '../../components/ScreenStub';
+import OrderEdit from './OrderEdit';
 
 export default function OrderCreate() {
-  return <ScreenStub title="New order" source="livewire/admin/orders" />;
+  return <OrderEdit />;
 }

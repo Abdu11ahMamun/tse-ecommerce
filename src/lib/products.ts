@@ -1,3 +1,6 @@
+import { productImages } from './images';
+import { loadList, saveList, slugify } from './storage';
+
 // Sample catalogue until the Spring Boot API exists.
 export type Product = {
   id: number;
@@ -12,8 +15,10 @@ export type Product = {
   image?: string;
   images?: string[];
   description?: string;
+  highlights?: string;
   options?: { name: string; values: { label: string; price: number; compareAt?: number }[] };
   stockLeft?: number;
+  stock?: number;
 };
 
 const p = (id: number, category: string, name: string, price: number, extra: Partial<Product> = {}): Product => ({
@@ -22,7 +27,7 @@ const p = (id: number, category: string, name: string, price: number, extra: Par
   ...extra,
 });
 
-export const products: Product[] = [
+export const seedProducts: Product[] = [
   p(1, 'honey', 'Sundarban Honey', 650, {
     compareAt: 750,
     badge: 'Best Selling',
@@ -44,6 +49,29 @@ export const products: Product[] = [
   p(14, 'spices', 'Chili Powder 500g', 320, { compareAt: 360 }),
   p(15, 'spices', 'Garam Masala 100g', 210, { badge: 'New Arrival' }),
 ];
+
+// What the shop shows: the admin's saved catalogue, or the samples.
+const KEY = 'tse-products-v1';
+export const products: Product[] = loadList(KEY, () => seedProducts.map((item) => ({ ...item })));
+// Give sample photos to products that have none, including ones saved before photos were added.
+for (const p of products) {
+  const photos = productImages[p.id];
+  if (p.image || !photos) continue;
+  p.image = photos[0];
+  p.images = photos;
+}
+
+// Adds a new product (id 0) or replaces the one with the same id.
+export function saveProduct(item: Product) {
+  const i = products.findIndex((x) => x.id === item.id);
+  if (i >= 0) products[i] = item;
+  else {
+    const id = Math.max(0, ...products.map((x) => x.id)) + 1;
+    const slug = slugify(item.name) || 'product';
+    products.push({ ...item, id, slug: products.some((x) => x.slug === slug) ? `${slug}-${id}` : slug });
+  }
+  saveList(KEY, products);
+}
 
 export const money = (n: number) => `৳${n.toLocaleString('en-IN')}`;
 

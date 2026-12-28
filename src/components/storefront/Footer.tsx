@@ -35,6 +35,7 @@ export default function Footer() {
       <div className="mx-auto max-w-[1512px] px-4">
         <div className="border-t border-stone-200 py-6 text-center text-[#646464] lg:text-left">
           <p>Copyright © {new Date().getFullYear()} {shop.name}</p>
+          <p className="mt-1 text-[12px]">Product images designed by <a href="https://www.freepik.com" target="_blank" rel="noreferrer" className="underline">Freepik</a></p>
         </div>
       </div>
     </footer>

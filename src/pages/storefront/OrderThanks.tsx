@@ -1,10 +1,12 @@
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import Icon from '../../components/Icon';
-import type { Order } from '../../lib/order';
+import { payable, savedOrders, type Order } from '../../lib/order';
 import { money } from '../../lib/products';
 
 export default function OrderThanks() {
-  const order = useLocation().state as Order | null;
+  const { orderId } = useParams();
+  const state = useLocation().state as Order | null;
+  const order = savedOrders().find((o) => o.number === orderId) ?? state;
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
       <div className="text-center">
@@ -27,7 +29,8 @@ export default function OrderThanks() {
             <dl className="space-y-2 border-t border-stone-200 bg-stone-50 px-5 py-4">
               <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(order.subtotal)}</dd></div>
               <div className="flex justify-between"><dt>Delivery</dt><dd>{money(order.zone.charge)}</dd></div>
-              <div className="flex justify-between text-base font-bold"><dt>Total to pay on delivery</dt><dd>{money(order.subtotal + order.zone.charge)}</dd></div>
+              {!!order.discount && <div className="flex justify-between"><dt>Discount</dt><dd>−{money(order.discount)}</dd></div>}
+              <div className="flex justify-between text-base font-bold"><dt>{order.paid ? 'Paid online (demo)' : 'Total to pay on delivery'}</dt><dd>{money(payable(order))}</dd></div>
             </dl>
           </div>
           <div className="mt-6 rounded-2xl border border-stone-200 p-5 text-sm">
