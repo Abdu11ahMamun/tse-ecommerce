@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router';
+import { useCart } from '../../lib/cart';
 import { categories } from '../../lib/mock';
 import Icon from '../Icon';
 import Logo from '../Logo';
@@ -8,6 +9,7 @@ import SearchForm from './SearchForm';
 const action = 'flex-col items-center gap-1 text-[14px] text-[#232930] hover:text-accent';
 
 export default function Header({ onMenu, searchOpen }: { onMenu: () => void; searchOpen: boolean }) {
+  const { count, setDrawerOpen } = useCart();
   const [moreOpen, setMoreOpen] = useState(false);
   return (
     <header className="relative z-40 bg-white">
@@ -25,7 +27,7 @@ export default function Header({ onMenu, searchOpen }: { onMenu: () => void; sea
           <Link to="/track-order" className={`hidden lg:flex ${action}`}><Icon name="map-pin" className="size-6" />Track Order</Link>
           <Link to="/account" className={`hidden lg:flex ${action}`}><Icon name="user" className="size-6" />Sign In</Link>
           <Link to="/wishlist" className={`hidden lg:flex ${action}`}><Icon name="heart" className="size-6" />Wishlist</Link>
-          <Link to="/cart" aria-label="Cart" className={`flex px-2 ${action}`}><Icon name="bag" className="size-6" /><span className="hidden lg:inline">Cart</span></Link>
+          <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Cart" className={`flex px-2 ${action}`}><span className="relative"><Icon name="bag" className="size-6" /><span className="absolute -top-1.5 -right-2 grid min-w-[17px] place-items-center rounded-full bg-accent px-1 text-[10px] leading-[17px] font-bold text-white">{count}</span></span><span className="hidden lg:inline">Cart</span></button>
           <div className="relative hidden lg:block">
             <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)} className={`flex ${action}`}><Icon name="more" className="size-6" />More</button>
             {moreOpen && (
